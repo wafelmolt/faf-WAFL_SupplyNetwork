@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- EvolvingCap DLAI Compat - pilotage du Centre logistique pour les IA M28
+-- SupplyNetwork DLAI Compat (CapAI.lua, ex EvolvingCap DLAI Compat) - pilotage du Centre logistique pour les IA M28
 --
 -- Toutes les 5 s, pour chaque IA M28 vivante :
 --   1. "Signal" : l'IA est bloquee si (unites / cap) >= SignalRatio

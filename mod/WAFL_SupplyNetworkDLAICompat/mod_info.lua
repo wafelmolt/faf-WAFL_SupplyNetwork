@@ -2,7 +2,7 @@ name = "[WAFL] SupplyNetwork DLAI Compat"
 uid = "df5e623b-21be-wafl-4795-8a343f79v22"
 version = 22
 copyright = ""
-description = "Apprend aux IA DarkLegacyAI (M28) a jouer avec Supply Network : poser des relais relies au Centre vers leurs extracteurs et leurs troupes, ameliorer les relais satures, replier les unites a reserve basse."
+description = "Apprend aux IA DarkLegacyAI (M28) a jouer avec Supply Network : construire le Centre logistique et l'ameliorer quand le cap les bloque (recherches ResearchMode comprises), poser des relais relies au Centre vers leurs extracteurs et leurs troupes, ameliorer les relais satures, replier les unites a reserve basse. Remplace EvolvingCap DLAI Compat."
 author = "Wafèlmolt"
 url = ""
 icon = ""
@@ -12,7 +12,9 @@ exclusive = false
 ui_only = false
 requires = {}
 requiresNames = {}
+-- v22 : remplace EvolvingCap DLAI Compat (fusionne), toutes versions
 conflicts = {}
+for v = 1, 300 do conflicts[v] = "b5f55c03-b3d0-wafl-a98d-b93d386d4v" .. v end
 
 -- ORDRE DE CHARGEMENT WAFL (genere par WAFL_Pack/tools/wafl_order.py, ne pas editer a la main).
 -- FAF 3841 ordonne les mods sans contrainte selon ce qui est installe sur chaque PC
@@ -28,7 +30,6 @@ do
     local function Before(prefix, maxv) for v = 1, maxv do nb = nb + 1; before[nb] = prefix .. "v" .. v end end
     After("6f2b7c31-9d4e-5a8f-b3c2-7e1d0f9a4", 300) -- DarkLegacyAI
     After("a5fc2685-f77a-wafl-47ef-a3540d9c", 300) -- Lobby Limits Patch
-    After("b5f55c03-b3d0-wafl-a98d-b93d386d4", 300) -- EvolvingCap DLAI Compat
     After("5b7d42a6-5719-wafl-40f7-9ec1e5de", 300) -- Supply Network
     Before("L4c1AcU-fG8T6jW-m8DBe9b-LegacyACU0", 300) -- LegacyACU
     Before("v54uFUp-fG8T6jW-m8DBe9b-TH1boFU11", 600) -- DarkLegacy

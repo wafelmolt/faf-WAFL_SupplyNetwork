@@ -1,0 +1,22 @@
+-- Supply Network v16 : faisceau de ravitaillement uef
+BeamBlueprint{
+    EndColor = {
+        w = 0.55,
+        x = 0.30,
+        y = 0.55,
+        z = 1.00,
+    },
+    Length = 8,
+    Lifetime = 2,
+    RepeatRate = 0.4,
+    StartColor = {
+        w = 0.55,
+        x = 0.30,
+        y = 0.55,
+        z = 1.00,
+    },
+    TextureName = "/textures/particles/beam_white_02.dds",
+    Thickness = 0.06,
+    UShift = 0.0,
+    VShift = -0.4,
+}

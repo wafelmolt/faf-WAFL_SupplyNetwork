@@ -1,0 +1,22 @@
+-- Supply Network v16 : faisceau de ravitaillement aeon
+BeamBlueprint{
+    EndColor = {
+        w = 0.55,
+        x = 0.35,
+        y = 1.00,
+        z = 0.35,
+    },
+    Length = 8,
+    Lifetime = 2,
+    RepeatRate = 0.4,
+    StartColor = {
+        w = 0.55,
+        x = 0.35,
+        y = 1.00,
+        z = 0.35,
+    },
+    TextureName = "/textures/particles/adjacency_aeon_beam_01.dds",
+    Thickness = 0.06,
+    UShift = 0.0,
+    VShift = -0.4,
+}

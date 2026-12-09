@@ -1,0 +1,76 @@
+# [WAFL] Supply Network - checks and packages the mod.
+# Archive: WAFL_SupplyNetwork_v<N>-SNAPSHOT.yyyymmdd+SHA (branches, PRs)
+#          WAFL_SupplyNetwork_v<N> (tag v*: published as a Release)
+name: package
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: package-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: mod_info consistency (uid, version, author)
+        run: |
+          F=mod/WAFL_SupplyNetwork/mod_info.lua
+          V=$(sed -n 's/^version = \([0-9]*\)$/\1/p' "$F")
+          [ -n "$V" ] || { echo "no integer version"; exit 1; }
+          grep -Eq "^uid = \"5b7d42a6-5719-wafl-40f7-9ec1e5dev$V\"$" "$F" || { echo "uid != ...dev$V"; exit 1; }
+          grep -q 'author = "Wafèlmolt"' "$F" || { echo "author != Wafèlmolt"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"
+
+      - name: Cache Lua 5.0 (game engine version)
+        uses: actions/cache@v4
+        with:
+          path: .cache/lua50
+          key: lua50-${{ runner.os }}-v1
+
+      - name: Load every Lua file under Lua 5.0
+        run: tools/check_lua50.sh
+
+      - name: Simulated supply tests under Lua 5.0
+        run: .cache/lua50/lua50 tools/test_sim.lua mod/WAFL_SupplyNetwork | grep -E "ECHEC|RESULTAT" | tee /tmp/r; grep -q "tout passe" /tmp/r
+
+      - name: Archive name
+        id: name
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then SUFFIX=""; else
+            SHA=$(git rev-parse --short HEAD)
+            if [ "${{ github.event_name }}" = "pull_request" ]; then SHA=$(git rev-parse --short "${{ github.event.pull_request.head.sha }}"); fi
+            SUFFIX="-SNAPSHOT.$(date -u +%Y%m%d)+$SHA"
+          fi
+          echo "pkg=WAFL_SupplyNetwork_v$V$SUFFIX" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble
+        run: |
+          P="dist/${{ steps.name.outputs.pkg }}"
+          mkdir -p "$P"
+          cp -r mod/WAFL_SupplyNetwork "$P/"
+          cp README.md "$P/README.md"
+          (cd dist && zip -qr "${{ steps.name.outputs.pkg }}.zip" "${{ steps.name.outputs.pkg }}")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.pkg }}
+          path: dist/${{ steps.name.outputs.pkg }}/
+          retention-days: 30
+
+      - name: Release (tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ steps.name.outputs.pkg }}.zip

@@ -1,0 +1,35 @@
+UnitBlueprint {
+    Description = 'Relais logistique naval T3',
+    SupplyNetwork = { Tier = 3, Faction = 'CYBRAN', Model = 'urb3202', Scale = 1.0, Radius = 75, Throughput = 600, Naval = true, Root = false },
+
+    Categories = {
+        'SELECTABLE', 'CYBRAN', 'STRUCTURE', 'TECH3', 'SIZE4', 'VISIBLETORECON', 'RECLAIMABLE', 'SHOWQUEUE', 'SORTINTELLIGENCE', 'SUPPLYRELAY', 'DRAGBUILD', 'BUILTBYTIER3ENGINEER', 'BUILTBYTIER3COMMANDER',
+    },
+    Defense = { MaxHealth = 6000, Health = 6000, ArmorType = 'Structure' },
+    Economy = {
+        BuildCostMass = 4000,
+        BuildCostEnergy = 40000,
+        BuildTime = 3000,
+        BuildRate = 30,
+        BuildableCategory = {  },
+        MaintenanceConsumptionPerSecondEnergy = 200,
+        RebuildBonusIds = { 'snr0311' },
+    },
+    General = {
+        CapCost = 1,
+        -- v20 : priorite de selection des batiments (5) ; le modele seraphim
+        -- xsc1501 n'en a pas et la valeur par defaut (1) passait devant les
+        -- ingenieurs (3) dans un cadre de selection
+        SelectionPriority = 5,
+        FactionName = 'Cybran',
+        UnitName = 'Relais logistique naval',
+        UpgradesTo = '',
+        UpgradesFrom = 'snr0211',
+        UpgradesFromBase = 'snr0111',
+        CommandCaps = { RULEUCC_Pause = true, RULEUCC_Stop = true },
+        ToggleCaps = {},
+        OrderOverrides = {},
+    },
+    Intel = { VisionRadius = 20, RadarRadius = 0, OmniRadius = 0, SonarRadius = 0, ShowIntelOnSelect = false },
+    Interface = { HelpText = 'Relais logistique naval T3 : portee 75, debit 600 pts/s. Doit etre relie au Centre logistique (directement ou par d\'autres relais). Consomme 200 E/s + 20 E par point fourni.' },
+}

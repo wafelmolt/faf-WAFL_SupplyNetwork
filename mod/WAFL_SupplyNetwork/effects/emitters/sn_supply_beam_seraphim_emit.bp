@@ -1,0 +1,22 @@
+-- Supply Network v16 : faisceau de ravitaillement seraphim
+BeamBlueprint{
+    EndColor = {
+        w = 0.55,
+        x = 1.00,
+        y = 0.85,
+        z = 0.30,
+    },
+    Length = 8,
+    Lifetime = 2,
+    RepeatRate = 0.4,
+    StartColor = {
+        w = 0.55,
+        x = 1.00,
+        y = 0.85,
+        z = 0.30,
+    },
+    TextureName = "/textures/particles/ser_plasma04.dds",
+    Thickness = 0.06,
+    UShift = 0.0,
+    VShift = -0.4,
+}

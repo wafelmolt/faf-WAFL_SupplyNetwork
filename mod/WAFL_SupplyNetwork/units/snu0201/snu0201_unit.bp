@@ -1,0 +1,37 @@
+UnitBlueprint {
+    Description = 'Relais logistique T2',
+    SupplyNetwork = { Tier = 2, Faction = 'UEF', Model = 'uec1902', Scale = 0.9, Radius = 55, Throughput = 200, Naval = false, Root = false },
+    Footprint = { SizeX = 2, SizeZ = 2 },
+    Physics = { SkirtOffsetX = -0.5, SkirtOffsetZ = -0.5, SkirtSizeX = 3, SkirtSizeZ = 3 },
+
+    Categories = {
+        'SELECTABLE', 'UEF', 'STRUCTURE', 'TECH2', 'SIZE4', 'VISIBLETORECON', 'RECLAIMABLE', 'SHOWQUEUE', 'SORTINTELLIGENCE', 'SUPPLYRELAY', 'DRAGBUILD', 'BUILTBYTIER2ENGINEER', 'BUILTBYTIER3ENGINEER', 'BUILTBYTIER2COMMANDER',
+    },
+    Defense = { MaxHealth = 2500, Health = 2500, ArmorType = 'Structure' },
+    Economy = {
+        BuildCostMass = 1200,
+        BuildCostEnergy = 12000,
+        BuildTime = 1200,
+        BuildRate = 20,
+        BuildableCategory = { 'snu0301' },
+        MaintenanceConsumptionPerSecondEnergy = 60,
+        RebuildBonusIds = { 'snu0201' },
+    },
+    General = {
+        CapCost = 1,
+        -- v20 : priorite de selection des batiments (5) ; le modele seraphim
+        -- xsc1501 n'en a pas et la valeur par defaut (1) passait devant les
+        -- ingenieurs (3) dans un cadre de selection
+        SelectionPriority = 5,
+        FactionName = 'UEF',
+        UnitName = 'Relais logistique',
+        UpgradesTo = 'snu0301',
+        UpgradesFrom = 'snu0101',
+        UpgradesFromBase = 'snu0101',
+        CommandCaps = { RULEUCC_Pause = true, RULEUCC_Stop = true },
+        ToggleCaps = {},
+        OrderOverrides = {},
+    },
+    Intel = { VisionRadius = 20, RadarRadius = 0, OmniRadius = 0, SonarRadius = 0, ShowIntelOnSelect = false },
+    Interface = { HelpText = 'Relais logistique T2 : portee 55, debit 200 pts/s. Doit etre relie au Centre logistique (directement ou par d\'autres relais). Consomme 60 E/s + 20 E par point fourni.' },
+}

@@ -1,0 +1,78 @@
+--------------------------------------------------------------------------------
+-- Supply Network - options de lobby (section "AI Options").
+-- "default" = index dans values (1 = premier). Le sim accepte le texte ou l'index.
+--------------------------------------------------------------------------------
+AIOpts = {
+    {
+        default = 1,
+        label = "Ravitaillement : actif",
+        help = "Reseau de ravitaillement : les unites hors du reseau (Centre logistique, relais, usines, ACU) vident leur reserve et perdent cadence de tir, regeneration et vitesse.",
+        key = 'SN_Enabled',
+        value_text = "%s",
+        value_help = "Ravitaillement : %s",
+        values = { 'on', 'off' },
+    },
+    {
+        default = 1,
+        label = "Ravitaillement : intensite",
+        help = "normal = penalites de la conception. soft = penalites divisees par deux. punitive = en plus, une unite a reserve vide perd 0,5 % de ses PV max par seconde (jamais sous 25 %).",
+        key = 'SN_Intensity',
+        value_text = "%s",
+        value_help = "Intensite : %s",
+        values = { 'normal', 'soft', 'punitive' },
+    },
+    {
+        default = 1,
+        label = "Ravitaillement : autonomie",
+        help = "Multiplie la duree pendant laquelle une unite tient hors du reseau.",
+        key = 'SN_Autonomy',
+        value_text = "x%s",
+        value_help = "Autonomie x%s",
+        values = { '1', '0.5', '2' },
+    },
+    {
+        default = 1,
+        label = "Ravitaillement : reseau partage entre allies",
+        help = "yes = une unite se ravitaille aussi dans le reseau d'un allie (debit partage).",
+        key = 'SN_AllyShare',
+        value_text = "%s",
+        value_help = "Reseau partage : %s",
+        values = { 'yes', 'no' },
+    },
+    {
+        default = 1,
+        label = "Ravitaillement : IA concernees",
+        help = "yes = les IA sont soumises comme les joueurs (le patch SupplyNetwork DLAI Compat leur apprend a poser des relais). no = les unites des IA ne sont jamais penalisees.",
+        key = 'SN_AI',
+        value_text = "%s",
+        value_help = "IA concernees : %s",
+        values = { 'yes', 'no' },
+    },
+    {
+        default = 1,
+        label = "Ravitaillement : energie des relais",
+        help = "Multiplie l'energie consommee par les relais (entretien de base et energie par point de ravitaillement fourni).",
+        key = 'SN_Upkeep',
+        value_text = "x%s",
+        value_help = "Energie des relais x%s",
+        values = { '1', '0.5', '2', '4' },
+    },
+    {
+        default = 1,
+        label = "Cap d'unites evolutif : actif",
+        help = "on = le cap d'unites demarre bas et monte avec les ameliorations du Centre logistique (le cap du lobby est le plafond). off = cap du lobby inchange (le Centre sert alors seulement de racine au reseau de ravitaillement).",
+        key = 'EUC_Enabled',
+        value_text = "%s",
+        value_help = "Cap evolutif : %s",
+        values = { 'on', 'off' },
+    },
+    {
+        default = 1,
+        label = "Ravitaillement : batterie des usines",
+        help = "Points de ravitaillement qu'une usine peut fournir au total hors reseau (standard 1500, moyenne 2000, grande 3000). Vide, elle ne ravitaille plus ; elle ne se recharge que reliee au reseau.",
+        key = 'SN_FactoryBattery',
+        value_text = "%s",
+        value_help = "Batterie des usines : %s",
+        values = { 'standard', 'moyenne', 'grande' },
+    },
+}

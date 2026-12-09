@@ -1,0 +1,35 @@
+UnitBlueprint {
+    Description = 'Relais logistique naval T1',
+    SupplyNetwork = { Tier = 1, Faction = 'UEF', Model = 'ueb3102', Scale = 1.0, Radius = 35, Throughput = 60, Naval = true, Root = false },
+
+    Categories = {
+        'SELECTABLE', 'UEF', 'STRUCTURE', 'TECH1', 'SIZE4', 'VISIBLETORECON', 'RECLAIMABLE', 'SHOWQUEUE', 'SORTINTELLIGENCE', 'SUPPLYRELAY', 'DRAGBUILD', 'BUILTBYTIER1ENGINEER', 'BUILTBYTIER2ENGINEER', 'BUILTBYTIER3ENGINEER', 'BUILTBYCOMMANDER',
+    },
+    Defense = { MaxHealth = 800, Health = 800, ArmorType = 'Structure' },
+    Economy = {
+        BuildCostMass = 300,
+        BuildCostEnergy = 3000,
+        BuildTime = 300,
+        BuildRate = 10,
+        BuildableCategory = { 'snu0211' },
+        MaintenanceConsumptionPerSecondEnergy = 15,
+        RebuildBonusIds = { 'snu0111' },
+    },
+    General = {
+        CapCost = 1,
+        -- v20 : priorite de selection des batiments (5) ; le modele seraphim
+        -- xsc1501 n'en a pas et la valeur par defaut (1) passait devant les
+        -- ingenieurs (3) dans un cadre de selection
+        SelectionPriority = 5,
+        FactionName = 'UEF',
+        UnitName = 'Relais logistique naval',
+        UpgradesTo = 'snu0211',
+        UpgradesFrom = 'none',
+        UpgradesFromBase = 'none',
+        CommandCaps = { RULEUCC_Pause = true, RULEUCC_Stop = true },
+        ToggleCaps = {},
+        OrderOverrides = {},
+    },
+    Intel = { VisionRadius = 20, RadarRadius = 0, OmniRadius = 0, SonarRadius = 0, ShowIntelOnSelect = false },
+    Interface = { HelpText = 'Relais logistique naval T1 : portee 35, debit 60 pts/s. Doit etre relie au Centre logistique (directement ou par d\'autres relais). Consomme 15 E/s + 20 E par point fourni.' },
+}

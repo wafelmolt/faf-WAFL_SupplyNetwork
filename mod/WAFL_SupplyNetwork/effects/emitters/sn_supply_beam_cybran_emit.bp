@@ -1,0 +1,22 @@
+-- Supply Network v16 : faisceau de ravitaillement cybran
+BeamBlueprint{
+    EndColor = {
+        w = 0.60,
+        x = 1.00,
+        y = 0.25,
+        z = 0.20,
+    },
+    Length = 8,
+    Lifetime = 2,
+    RepeatRate = 0.4,
+    StartColor = {
+        w = 0.60,
+        x = 1.00,
+        y = 0.25,
+        z = 0.20,
+    },
+    TextureName = "/textures/particles/beam_exhaust_stream_red_01.dds",
+    Thickness = 0.06,
+    UShift = 0.0,
+    VShift = -0.4,
+}

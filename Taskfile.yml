@@ -1,0 +1,37 @@
+# https://taskfile.dev : `task` lists the tasks, `task ci` = what the CI runs.
+version: '3'
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  validate:
+    desc: mod_info consistency (uid, version, author) of every mod
+    cmds: [tools/validate.sh]
+
+  lua50:
+    desc: load every Lua file under Lua 5.0 (the game's version)
+    cmds: [tools/check_lua50.sh]
+
+  test:
+    desc: off-game supply simulation under Lua 5.0
+    deps: [lua50]
+    cmds:
+      - cmd: .cache/lua50/lua50 tools/test_sim.lua mod/WAFL_SupplyNetwork | tee .cache/test_sim.log
+      - cmd: grep -q "tout passe" .cache/test_sim.log
+
+  package:
+    desc: one SNAPSHOT zip per mod in dist/ (PKG_SHA overrides the short SHA)
+    cmds: [tools/package.sh]
+
+  release:
+    desc: one release zip per mod in dist/ (no SNAPSHOT suffix)
+    cmds: [tools/package.sh release]
+
+  ci:
+    desc: validate + Lua 5.0 load + tests + package
+    cmds:
+      - task: validate
+      - task: test
+      - task: package

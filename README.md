@@ -9,4 +9,4 @@ Factories (v23): half the range (17) and one third of the throughput (20 pts/s) 
 
 Merges the former *Evolving Unit Cap* mod (it conflicts with it).
 
-Layout: `mod/WAFL_SupplyNetwork` (the mod), `tools/` (Lua 5.0 checks and off-game tests; the game runs Lua 5.0).
+Layout (monorepo): `mod/WAFL_SupplyNetwork` (the mod), `mod/WAFL_SupplyNetworkDLAICompat` (teaches DarkLegacyAI/M28 to place relays) and `mod/WAFL_EvolvingCapDLAICompat` (M28/DLAI play with the cap tiers; still needs the cap mode), `tools/` (Lua 5.0 checks and off-game tests; the game runs Lua 5.0).

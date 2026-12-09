@@ -30,7 +30,7 @@ do
     local function Before(prefix, maxv) for v = 1, maxv do nb = nb + 1; before[nb] = prefix .. "v" .. v end end
     After("6f2b7c31-9d4e-5a8f-b3c2-7e1d0f9a4", 300) -- DarkLegacyAI
     After("a5fc2685-f77a-wafl-47ef-a3540d9c", 300) -- Lobby Limits Patch
-    After("5b7d42a6-5719-wafl-40f7-9ec1e5de", 300) -- Supply Network
+    After("5b7d42a6-5719-wafl-40f7-9ec1e5de", 300) -- Supply Network (+ Evolving Unit Cap)
     Before("L4c1AcU-fG8T6jW-m8DBe9b-LegacyACU0", 300) -- LegacyACU
     Before("v54uFUp-fG8T6jW-m8DBe9b-TH1boFU11", 600) -- DarkLegacy
 end

@@ -12,4 +12,3 @@ check() { # folder uid-prefix
 }
 check WAFL_SupplyNetwork 5b7d42a6-5719-wafl-40f7-9ec1e5dev
 check WAFL_SupplyNetworkDLAICompat df5e623b-21be-wafl-4795-8a343f79v
-check WAFL_EvolvingCapDLAICompat b5f55c03-b3d0-wafl-a98d-b93d386d4v

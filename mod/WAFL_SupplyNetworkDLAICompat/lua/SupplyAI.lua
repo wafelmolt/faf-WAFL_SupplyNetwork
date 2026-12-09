@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- SupplyNetwork DLAI Compat - ravitaillement pour les IA M28 (DarkLegacyAI)
+-- SupplyNetwork DLAI Compat (SupplyAI.lua) - ravitaillement pour les IA M28 (DarkLegacyAI)
 --
 -- Toutes les 10 s, pour chaque IA M28 soumise au ravitaillement :
 --   v22 : reseau structure. Cibles par priorite (rassemblement de l'armee et
@@ -12,7 +12,7 @@
 --      relie le plus proche, vers la cible, a 85 % de sa portee (il est donc
 --      relie a coup sur). La chaine s'etend d'un relais a chaque passage.
 --      Un ingenieur est reserve (drapeau de micro speciale M28), comme pour
---      le Centre dans EvolvingCap DLAI Compat.
+--      le Centre dans CapAI.lua.
 --   2. Amelioration : un relais sature (demande >= 90 % du debit) passe au
 --      tier suivant si l'economie suit (recherche ResearchMode lancee si
 --      verrouille).

@@ -1,6 +1,5 @@
 # [WAFL] Supply Network - checks and packages the mod.
-# Archive: WAFL_SupplyNetwork_v<N>-SNAPSHOT.yyyymmdd+SHA (branches, PRs)
-#          WAFL_SupplyNetwork_v<N> (tag v*: published as a Release)
+# Archives (one per mod): <Mod>_v<N>-SNAPSHOT.yyyymmdd+SHA (branches, PRs), <Mod>_v<N> (tag v*: Release)
 name: package
 
 on:
@@ -24,14 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: mod_info consistency (uid, version, author)
+      - name: mod_info consistency (uid, version, author), all mods
         run: |
-          F=mod/WAFL_SupplyNetwork/mod_info.lua
-          V=$(sed -n 's/^version = \([0-9]*\)$/\1/p' "$F")
-          [ -n "$V" ] || { echo "no integer version"; exit 1; }
-          grep -Eq "^uid = \"5b7d42a6-5719-wafl-40f7-9ec1e5dev$V\"$" "$F" || { echo "uid != ...dev$V"; exit 1; }
-          grep -q 'author = "Wafèlmolt"' "$F" || { echo "author != Wafèlmolt"; exit 1; }
-          echo "V=$V" >> "$GITHUB_ENV"
+          check() { # folder uid-prefix
+            F=mod/$1/mod_info.lua
+            V=$(sed -n 's/^version = \([0-9]*\)$/\1/p' "$F")
+            [ -n "$V" ] || { echo "$1: no integer version"; exit 1; }
+            grep -Eq "^uid = \"$2$V\"$" "$F" || { echo "$1: uid != $2$V"; exit 1; }
+            grep -q 'author = "Wafèlmolt"' "$F" || { echo "$1: author != Wafèlmolt"; exit 1; }
+            echo "$1 v$V"
+          }
+          check WAFL_SupplyNetwork 5b7d42a6-5719-wafl-40f7-9ec1e5dev
+          check WAFL_SupplyNetworkDLAICompat df5e623b-21be-wafl-4795-8a343f79v
+          check WAFL_EvolvingCapDLAICompat b5f55c03-b3d0-wafl-a98d-b93d386d4v
 
       - name: Cache Lua 5.0 (game engine version)
         uses: actions/cache@v4
@@ -45,32 +49,31 @@ jobs:
       - name: Simulated supply tests under Lua 5.0
         run: .cache/lua50/lua50 tools/test_sim.lua mod/WAFL_SupplyNetwork | grep -E "ECHEC|RESULTAT" | tee /tmp/r; grep -q "tout passe" /tmp/r
 
-      - name: Archive name
-        id: name
+      - name: Assemble one archive per mod
         run: |
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then SUFFIX=""; else
             SHA=$(git rev-parse --short HEAD)
             if [ "${{ github.event_name }}" = "pull_request" ]; then SHA=$(git rev-parse --short "${{ github.event.pull_request.head.sha }}"); fi
             SUFFIX="-SNAPSHOT.$(date -u +%Y%m%d)+$SHA"
           fi
-          echo "pkg=WAFL_SupplyNetwork_v$V$SUFFIX" >> "$GITHUB_OUTPUT"
-
-      - name: Assemble
-        run: |
-          P="dist/${{ steps.name.outputs.pkg }}"
-          mkdir -p "$P"
-          cp -r mod/WAFL_SupplyNetwork "$P/"
-          cp README.md "$P/README.md"
-          (cd dist && zip -qr "${{ steps.name.outputs.pkg }}.zip" "${{ steps.name.outputs.pkg }}")
+          mkdir -p dist
+          for M in WAFL_SupplyNetwork WAFL_SupplyNetworkDLAICompat WAFL_EvolvingCapDLAICompat; do
+            V=$(sed -n 's/^version = \([0-9]*\)$/\1/p' mod/$M/mod_info.lua)
+            P="dist/${M}_v$V$SUFFIX"
+            mkdir -p "$P"
+            cp -r mod/$M "$P/"
+            cp README.md "$P/README.md"
+            (cd dist && zip -qr "${M}_v$V$SUFFIX.zip" "${M}_v$V$SUFFIX")
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.name.outputs.pkg }}
-          path: dist/${{ steps.name.outputs.pkg }}/
+          name: WAFL_SupplyNetwork-mods
+          path: dist/*.zip
           retention-days: 30
 
       - name: Release (tag)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/${{ steps.name.outputs.pkg }}.zip
+          files: dist/*.zip

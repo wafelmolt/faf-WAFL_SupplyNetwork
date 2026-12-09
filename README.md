@@ -10,3 +10,6 @@ Factories (v23): half the range (17) and one third of the throughput (20 pts/s) 
 Merges the former *Evolving Unit Cap* mod (it conflicts with it).
 
 Layout (monorepo, two main packages): `mod/WAFL_SupplyNetwork` (supply network + evolving cap) and `mod/WAFL_SupplyNetworkDLAICompat` (teaches DarkLegacyAI/M28 to build the Center and place relays: `CapAI.lua` + `SupplyAI.lua`, replaces EvolvingCap DLAI Compat). `tools/`: Lua 5.0 checks and off-game tests (the game runs Lua 5.0). Tasks: `task` (see Taskfile.yml; `task ci` = validate + test + package).
+
+## License
+MIT, see `LICENSE`. Copyright (c) 2026 Wafèlmolt. Applies to the code of this repository; the DLAI compat package only calls DarkLegacyAI through `import()` and ships no DLAI file.

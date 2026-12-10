@@ -124,7 +124,7 @@ local function HighestLevel(brain, periodic)
 end
 
 local function Target(i)
-    -- v23 (Thibaud) : le Centre de base (palier 1) ne releve plus le cap,
+    -- v23 (Wafèlmolt) : le Centre de base (palier 1) ne releve plus le cap,
     -- seules ses ameliorations le font : palier 1 = cap de depart,
     -- palier max = cap du lobby, courbe ln entre les deux
     local lv = math.max(0, (level[i] or 0) - 1)

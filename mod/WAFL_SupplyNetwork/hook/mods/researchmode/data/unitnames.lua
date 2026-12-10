@@ -13,7 +13,7 @@ end
 --------------------------------------------------------------------------------
 -- Evolving Unit Cap - hook de /mods/researchmode/data/unitnames.lua
 -- (lu par la sim ET par l'UI de ResearchMode)
--- Choix de Thibaud : le Centre de base (palier 1) est libre des le depart,
+-- Choix de Wafèlmolt : le Centre de base (palier 1) est libre des le depart,
 -- chaque amelioration (paliers 2 a 10) est une recherche ResearchMode.
 -- Ajouter un palier a EXCLUDED_LEVELS le rend libre (hors arbre).
 --------------------------------------------------------------------------------

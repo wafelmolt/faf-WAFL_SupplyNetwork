@@ -629,7 +629,7 @@ local function Extend(j, now)
 end
 
 --------------------------------------------------------------------------------
--- v22 : defenses autour des relais (demande de Thibaud : « principe de
+-- v22 : defenses autour des relais (demande de Wafèlmolt : « principe de
 -- precaution », l'anti-air d'abord). L'ingenieur qui vient de finir un relais
 -- pose dans la foulee, a cote, la meilleure defense anti-air que l'economie
 -- permet ; s'il y en a deja une, une defense au sol. Une seule par relais fini.

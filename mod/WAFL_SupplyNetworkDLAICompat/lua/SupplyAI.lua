@@ -928,6 +928,78 @@ local function Tick(i, brain)
     if table.getn(keep) < maxJobs then TryBuild(i, brain, nodes) end
 end
 
+-- v22 : reprise apres la micro de M28. game_28248271 / 28248547 : 445 reprises d'ingenieurs
+-- a M28, l'heure de fin de micro etant a moins de 3 s de l'heure de jeu au lieu de nos
+-- +1200 s : M28Micro.TrackTemporaryUnitMicro (esquive de bombes, de missiles, etc.)
+-- s'applique a toute unite, ingenieurs en chantier compris, la reecrit (maintenant + n s)
+-- et remet le drapeau. M28 gere ses propres ingenieurs ainsi : la micro les interrompt,
+-- puis son gestionnaire d'ingenieurs leur redonne l'ordre. Nous faisons pareil : la micro
+-- s'execute (l'ingenieur esquive), puis, des qu'elle est finie, l'ingenieur de chantier
+-- (EVCProtected, pose par Reserve de SupplyAI et de CapAI) est re-reserve et son ordre de
+-- pose redonne, avant que M28 ne le reaffecte. M28Micro est un module FAF : les appels
+-- internes passent par la meme table, le remplacement vaut donc pour tous les appelants.
+local shield = { interrupted = 0, resumed = 0, logged = 0 }
+
+local function ResumeAfterMicro(u, seconds)
+    WaitSeconds(seconds + 0.3)
+    -- une autre micro a pu prolonger la premiere : on attend la derniere
+    for _ = 1, 6 do
+        if not Valid(u) or not u.EVCProtected then return end
+        local untilT = u[M28UnitInfo.refiGameTimeToResetMicroActive]
+        if u[M28UnitInfo.refbSpecialMicroActive] and untilT and untilT > GetGameTimeSeconds() + 0.1
+           and untilT < GetGameTimeSeconds() + 60 then
+            WaitSeconds(untilT - GetGameTimeSeconds() + 0.3)
+        else
+            break
+        end
+    end
+    if not Valid(u) or not u.EVCProtected then return end
+    u[M28UnitInfo.refbSpecialMicroActive] = true
+    u[M28UnitInfo.refiGameTimeMicroStarted] = GetGameTimeSeconds()
+    u[M28UnitInfo.refiGameTimeToResetMicroActive] = GetGameTimeSeconds() + CFG.ReserveMax
+    pcall(M28Engineer.ClearEngineerTracking, u)
+    for i = 1, table.getn(ArmyBrains) do
+        for _, j in ipairs(jobs[i] or {}) do
+            if j.eng == u and not j.done then
+                if not (u:IsUnitState('Building') or u:IsUnitState('Repairing')) then
+                    IssueClearCommands({ u })
+                    IssueBuildMobile({ u }, j.pos, j.bpId, {})
+                end
+                shield.resumed = shield.resumed + 1
+                return
+            end
+        end
+    end
+end
+
+local function InstallMicroShield()
+    local ok, M28Micro = pcall(import, '/mods/DarkLegacyAI/lua/AI/M28Micro.lua')
+    if not ok or type(M28Micro) ~= 'table' or type(M28Micro.TrackTemporaryUnitMicro) ~= 'function' then
+        WARN(PREFIX .. 'reprise apres micro non installee (M28Micro introuvable)')
+        return
+    end
+    if M28Micro.WAFL_SNShield then return end
+    local old = M28Micro.TrackTemporaryUnitMicro
+    M28Micro.TrackTemporaryUnitMicro = function(u, seconds, tracking, lowerPriority)
+        local held = u and not u.Dead and u.EVCProtected and EntityCategoryContains(categories.ENGINEER, u)
+        local r = old(u, seconds, tracking, lowerPriority)
+        if held and type(seconds) == 'number' and seconds > 0 and seconds < 60 then
+            shield.interrupted = shield.interrupted + 1
+            if shield.logged < 5 then
+                shield.logged = shield.logged + 1
+                local tb = ''
+                pcall(function() tb = debug.traceback('', 2) end)
+                LOG(PREFIX .. 'micro M28 de ' .. tostring(seconds) .. ' s sur un ingenieur de chantier ' .. tostring(u:GetUnitId())
+                    .. ' (appel ' .. shield.interrupted .. '), reprise a sa fin ' .. string.sub(tostring(tb), 1, 500))
+            end
+            ForkThread(ResumeAfterMicro, u, seconds)
+        end
+        return r
+    end
+    M28Micro.WAFL_SNShield = true
+    LOG(PREFIX .. 'reprise apres micro M28 installee')
+end
+
 function Start()
     if not SN.IsActive() then LOG(PREFIX .. 'Supply Network inactif') return end
     local list = {}
@@ -938,6 +1010,7 @@ function Start()
     LOG(PREFIX .. 'actif pour ' .. table.getn(list) .. ' IA M28')
     if table.getn(list) == 0 then return end
     local last = 0
+    InstallMicroShield()
     ForkThread(function()
         while true do
             GuardJobs()
@@ -961,7 +1034,7 @@ function Start()
                     local c = counts[i]
                     if c then
                         LOG(PREFIX .. 'armee ' .. i .. ' : ' .. c.built .. ' relais poses, ' .. c.upgrades
-                            .. ' ameliorations, ' .. c.retreats .. ' replis, ' .. (c.defenses or 0) .. ' defenses, ' .. guardTaken .. ' reprises d\'ingenieur a M28 (tous chantiers)')
+                            .. ' ameliorations, ' .. c.retreats .. ' replis, ' .. (c.defenses or 0) .. ' defenses, ' .. guardTaken .. ' reprises d\'ingenieur a M28 (tous chantiers), ' .. shield.interrupted .. ' micros M28 sur ingenieurs de chantier, ' .. shield.resumed .. ' reprises apres micro')
                     end
                 end
             end

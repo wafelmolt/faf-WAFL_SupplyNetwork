@@ -101,7 +101,7 @@ local function Profile(u)
         p.exempt = false
         LOG(PREFIX .. 'drone soumis au ravitaillement : ' .. tostring(id))
     end
-    -- v19 : l'ACU de soutien vit sur sa batterie (Thibaud, 1/12) : ses
+    -- v19 : l'ACU de soutien vit sur sa batterie (Wafèlmolt, 1/12) : ses
     -- propres activites la vident hors du reseau et il subit les penalites
     -- quand elle baisse. L'ACU reste totalement autonome.
     if Config.SacuOnBattery and EntityCategoryContains(categories.SUBCOMMANDER, u)

@@ -24,7 +24,7 @@ local CFG = {
     -- v13 : on anticipe (log game_28199136 : pose lancee a 90 %, ~8 min de
     -- chantier pendant lesquelles M28 sacrifiait ses T1, 103 -> 41 unites)
     BuildRatio     = 0.60, -- (v13) remplace en v19 par BuildEarly*
-    -- v19 (Thibaud : le Centre doit etre une priorite absolue de l'IA ; et le
+    -- v19 (Wafèlmolt : le Centre doit etre une priorite absolue de l'IA ; et le
     -- palier 1 ne releve plus le cap) : pose des que l'IA a 30 % du cap OU
     -- 4 min de jeu, comme un joueur qui le pose tot
     BuildEarlyRatio   = 0.30,
@@ -48,11 +48,11 @@ local CFG = {
     -- surplus energie/s >= entretien du palier suivant x EnergyMargin
     MassSeconds    = 600,
     RetryCooldown  = 10,   -- v19 : relance quasi immediate (etait 60)
-    EnergyMargin   = 3.0,  -- v21 (Thibaud) : etait 2.0, trop de coupures d'energie
+    EnergyMargin   = 3.0,  -- v21 (Wafèlmolt) : etait 2.0, trop de coupures d'energie
     -- v21 : rythme des ameliorations freine (l'IA etait tres en avance sur les
     -- joueurs) et economie d'energie stable exigee
     MinEnergyStored  = 0.5, -- reserve d'energie au moins a moitie pleine
-    -- v22 (Thibaud, sceptique sur les minuteurs : M28 risquerait de rester
+    -- v22 (Wafèlmolt, sceptique sur les minuteurs : M28 risquerait de rester
     -- bloque sans comprendre) : plus de delai fixe, seulement l'etat de l'eco
     UpgradeCooldown  = 0,
     ShortageCooldown = 0,   -- pas d'amelioration pendant une coupure / un compte a rebours

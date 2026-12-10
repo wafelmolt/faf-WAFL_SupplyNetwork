@@ -97,7 +97,7 @@ Config = {
 
     -- Niveaux de penalite (reserve > Min). rof = cadence restante,
     -- regen / shield = regeneration restante, speed = vitesse restante.
-    -- v23 : courbe exponentielle validee par Thibaud (3/12) : pleine
+    -- v23 : courbe exponentielle validee par Wafèlmolt (3/12) : pleine
     -- efficacite a 75 %, plancher 0,10 de cadence et 0,05 de vitesse a sec
     -- (m = plancher + (1 - plancher) x (e^(2x) - 1) / (e^2 - 1), x = reserve / 75 %).
     -- « Mauvaise gestion du ravitaillement = armee presque inutile. »

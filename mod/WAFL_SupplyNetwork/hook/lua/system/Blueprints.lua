@@ -213,7 +213,7 @@ do
     end
 
     -- modele prefere par faction : mots cherches dans le nom des batiments
-    -- (civils ou de campagne). Thibaud : Quantum Jammer pour les Seraphim.
+    -- (civils ou de campagne). Wafèlmolt : Quantum Jammer pour les Seraphim.
     -- Le Quantum Jammer n'existe que dans les fichiers de sa mission (absent
     -- en escarmouche). Choix fixe par identifiant, modifiable ici :
     --   xsc1101 residential, xsc1201 science facility, xsc1301 administrative,
@@ -221,7 +221,7 @@ do
     --   xsc1901 quantum rift archway, xsc1902 network node, xsc2201 rift support
     -- xrc1101 = « jamming array » de la mission 4 Meltdown (M2_Seraph_Jammer
     -- dans X1CA_Coop_004_save.lua), unite du jeu de base malgre son prefixe Cybran
-    -- v19 : modeles figes avec Thibaud (30/11)
+    -- v19 : modeles figes avec Wafèlmolt (30/11)
     --   UEF      xec1301 : QG de la Coalition, Fort Clarke (mission 1 Black Day)
     --   AEON     xac2101 : palais de la princesse Burke (mission 3 Red Flag)
     --   CYBRAN   urc1901 : QAI Mainframe
@@ -231,7 +231,7 @@ do
     -- de leur empreinte d'origine. xec1301 : 196 unites de long x 0.03 = 5.9
     -- pour une empreinte de 3 -> 13.7 de long en 7x7 (v20, trop grand). On le
     -- ramene a ~9.5 de long, dans la zone au sol de 10.
-    -- xac2101 (palais de Burke) : capture v24 de Thibaud, anneau d'environ 17
+    -- xac2101 (palais de Burke) : capture v24 de Wafèlmolt, anneau d'environ 17
     -- de diametre a l'echelle 0.77 -> ramene a ~9.5 (x0.55)
     local SCALE_FIX = { xec1301 = 0.69, xac2101 = 0.55 }
     local PREFERRED = { SERAPHIM = { 'quantum jammer' } }

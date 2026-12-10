@@ -928,6 +928,41 @@ local function Tick(i, brain)
     if table.getn(keep) < maxJobs then TryBuild(i, brain, nodes) end
 end
 
+-- v22 : bouclier de micro. game_28248271 / 28248547 : 445 reprises d'ingenieurs a M28,
+-- l'heure de fin de micro etant a moins de 3 s de l'heure de jeu au lieu de nos +1200 s :
+-- M28Micro.TrackTemporaryUnitMicro (esquive, fuite, etc.) la reecrit (maintenant + n s),
+-- remet le drapeau et lance son fil de remise a zero. Un ingenieur retenu pour un
+-- chantier (EVCProtected, pose par Reserve de SupplyAI et de CapAI) n'est plus soumis a
+-- cette micro. M28Micro est un module FAF : les appels internes passent par la meme
+-- table, le remplacement vaut donc pour tous les appelants.
+local shield = { blocked = 0, logged = 0 }
+local function InstallMicroShield()
+    local ok, M28Micro = pcall(import, '/mods/DarkLegacyAI/lua/AI/M28Micro.lua')
+    if not ok or type(M28Micro) ~= 'table' or type(M28Micro.TrackTemporaryUnitMicro) ~= 'function' then
+        WARN(PREFIX .. 'bouclier de micro non installe (M28Micro introuvable)')
+        return
+    end
+    if M28Micro.WAFL_SNShield then return end
+    local old = M28Micro.TrackTemporaryUnitMicro
+    M28Micro.TrackTemporaryUnitMicro = function(u, seconds, tracking, lowerPriority)
+        if u and not u.Dead and u.EVCProtected and u[M28UnitInfo.refbSpecialMicroActive]
+           and EntityCategoryContains(categories.ENGINEER, u) then
+            shield.blocked = shield.blocked + 1
+            if shield.logged < 5 then
+                shield.logged = shield.logged + 1
+                local tb = ''
+                pcall(function() tb = debug.traceback('', 2) end)
+                LOG(PREFIX .. 'micro M28 de ' .. tostring(seconds) .. ' s refusee sur un ingenieur de chantier ' .. tostring(u:GetUnitId())
+                    .. ' (appel ' .. shield.blocked .. ') ' .. string.sub(tostring(tb), 1, 500))
+            end
+            return
+        end
+        return old(u, seconds, tracking, lowerPriority)
+    end
+    M28Micro.WAFL_SNShield = true
+    LOG(PREFIX .. 'bouclier de micro M28 installe')
+end
+
 function Start()
     if not SN.IsActive() then LOG(PREFIX .. 'Supply Network inactif') return end
     local list = {}
@@ -938,6 +973,7 @@ function Start()
     LOG(PREFIX .. 'actif pour ' .. table.getn(list) .. ' IA M28')
     if table.getn(list) == 0 then return end
     local last = 0
+    InstallMicroShield()
     ForkThread(function()
         while true do
             GuardJobs()
@@ -961,7 +997,7 @@ function Start()
                     local c = counts[i]
                     if c then
                         LOG(PREFIX .. 'armee ' .. i .. ' : ' .. c.built .. ' relais poses, ' .. c.upgrades
-                            .. ' ameliorations, ' .. c.retreats .. ' replis, ' .. (c.defenses or 0) .. ' defenses, ' .. guardTaken .. ' reprises d\'ingenieur a M28 (tous chantiers)')
+                            .. ' ameliorations, ' .. c.retreats .. ' replis, ' .. (c.defenses or 0) .. ' defenses, ' .. guardTaken .. ' reprises d\'ingenieur a M28 (tous chantiers), ' .. shield.blocked .. ' micros M28 refusees')
                     end
                 end
             end

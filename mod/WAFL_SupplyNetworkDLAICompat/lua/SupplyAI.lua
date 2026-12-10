@@ -978,7 +978,8 @@ local function InstallMicroShield()
         WARN(PREFIX .. 'reprise apres micro non installee (M28Micro introuvable)')
         return
     end
-    if M28Micro.WAFL_SNShield then return end
+    -- le module est un environnement FAF strict : lire une globale inexistante leve une erreur
+    if rawget(M28Micro, 'WAFL_SNShield') then return end
     local old = M28Micro.TrackTemporaryUnitMicro
     M28Micro.TrackTemporaryUnitMicro = function(u, seconds, tracking, lowerPriority)
         local held = u and not u.Dead and u.EVCProtected and EntityCategoryContains(categories.ENGINEER, u)
@@ -996,7 +997,7 @@ local function InstallMicroShield()
         end
         return r
     end
-    M28Micro.WAFL_SNShield = true
+    rawset(M28Micro, 'WAFL_SNShield', true)
     LOG(PREFIX .. 'reprise apres micro M28 installee')
 end
 

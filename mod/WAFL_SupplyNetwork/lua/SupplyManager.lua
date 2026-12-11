@@ -714,6 +714,17 @@ local function Begin()
                     nodes[best].demand = (nodes[best].demand or 0) + want
                     table.insert(acuReq, { acu = acu, k = best, want = want })
                 end
+                -- v23 : un commandant qui recharge reste ravitailleur ; les
+                -- unites qu'un noeud fixe couvre sont servies par ce dernier
+                -- (Centre en construction = noeud fixe de rayon 30 : l'ACU
+                -- ne ravitaillait plus personne hors de ce rayon)
+                if not a.factory and stock > 0 then
+                    supplying = true
+                    local n = { army = i, x = p[1], y = p[2], z = p[3], unit = acu, demand = 0,
+                                r = r, cap = math.min(thr, stock), acu = true, battery = true }
+                    table.insert(nodes, n)
+                    AddToGrid(table.getn(nodes), n)
+                end
             end
         else
             acu.SNBatteryCharging = false
@@ -835,6 +846,7 @@ local function Army(i)
 
                 -- noeud le plus proche qui couvre l'unite
                 local best, bestD2 = nil, nil
+                local bestB, bestBD2 = nil, nil   -- v23 : noeud batterie (commandant)
                 if p.battery then
                     -- la recharge passe par la batterie (Begin / Finish)
                     if not graceOn then u.SNBattery = stock end
@@ -848,10 +860,17 @@ local function Army(i)
                             if n.army == i or al[n.army] then
                                 local dx, dz = x - n.x, z - n.z
                                 local d2 = dx * dx + dz * dz
-                                if d2 <= n.r2 and (bestD2 == nil or d2 < bestD2) then best, bestD2 = k, d2 end
+                                if d2 <= n.r2 then
+                                    if n.battery then
+                                        if bestBD2 == nil or d2 < bestBD2 then bestB, bestBD2 = k, d2 end
+                                    elseif bestD2 == nil or d2 < bestD2 then
+                                        best, bestD2 = k, d2
+                                    end
+                                end
                             end
                         end
                     end
+                    if not best then best = bestB end
                 end
                 u.SNSupplied = best ~= nil
                 if p.battery then

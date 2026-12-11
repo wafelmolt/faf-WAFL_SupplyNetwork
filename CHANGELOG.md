@@ -1,5 +1,8 @@
 # Changelog — [WAFL] Supply Network
 
+## Repository tag 24 — `WAFL_SupplyNetworkDLAICompat` v23
+- `WAFL_SupplyNetworkDLAICompat` bumped v22 -> v23 (uid suffix `v23`, `version = 23`): `SupplyAI.lua` changed after tag 23 (#5 resume after M28 micro, #6 `rawget` guard), and a published mod moves to vN+1. `WAFL_SupplyNetwork` stays at v23.
+
 ## v23 (SNAPSHOT, to be tested in game)
 - Merge of Evolving Unit Cap (v26) into this mod; EUC mod removed (declared as conflict). Lobby switches `EUC_Enabled` and `SN_Enabled`, both on by default.
 - Factories rebalanced: range 17, throughput 20, limited battery (`SN_FactoryBattery`), no longer root or relay (also without the cap mode: the Logistics Center is always the root).

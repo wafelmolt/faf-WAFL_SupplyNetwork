@@ -1,6 +1,6 @@
 name = "[WAFL] SupplyNetwork DLAI Compat"
-uid = "df5e623b-21be-wafl-4795-8a343f79v22"
-version = 22
+uid = "df5e623b-21be-wafl-4795-8a343f79v23"
+version = 23
 copyright = ""
 description = "Apprend aux IA DarkLegacyAI (M28) a jouer avec Supply Network : construire le Centre logistique et l'ameliorer quand le cap les bloque (recherches ResearchMode comprises), poser des relais relies au Centre vers leurs extracteurs et leurs troupes, ameliorer les relais satures, replier les unites a reserve basse. Remplace EvolvingCap DLAI Compat."
 author = "Wafèlmolt"
@@ -12,7 +12,7 @@ exclusive = false
 ui_only = false
 requires = {}
 requiresNames = {}
--- v22 : remplace EvolvingCap DLAI Compat (fusionne), toutes versions
+-- v23 : (v22 ->) remplace EvolvingCap DLAI Compat (fusionne), toutes versions
 conflicts = {}
 for v = 1, 300 do conflicts[v] = "b5f55c03-b3d0-wafl-a98d-b93d386d4v" .. v end
 

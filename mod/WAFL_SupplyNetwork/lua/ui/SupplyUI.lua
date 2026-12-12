@@ -248,6 +248,9 @@ function OnSync(all)
     local d = all[army]
     if d == nil then return end
     data = d
+    pcall(function()
+        import('/mods/WAFL_SupplyNetwork/lua/ui/BatteryBars.lua').OnSync(d.gauges)
+    end)
     if ringsOk == nil then
         if import('/mods/WAFL_SupplyNetwork/lua/SupplyConfig.lua').Config.RingMode ~= 'off' then InstallRings() else ringsOk = false end
     end

@@ -239,6 +239,19 @@ run(1)
 print('batterie ACU dans le reseau : ' .. string.format('%.1f', acuB.SNBattery))
 check('ACU dans le reseau : recharge sa batterie', acuB.SNBattery > 0 and acuB.SNBatteryCharging == true)
 check('ACU dans le reseau : ne ravitaille pas (char a 55 de lui, hors relais)', T3.SNSupplied == false)
+-- v23 : ACU dans le rayon d'un chantier du Centre (noeud fixe de rayon 30) :
+-- recharge, mais ravitaille encore les unites hors de ce rayon
+local siteB = Unit(1, 'evu0101', { 'STRUCTURE', 'EVOCAP' }, 4000, 4000, { ec = { Level = 1 } }) siteB.frac = 0.3
+local acuC = Unit(1, 'uel0001', { 'MOBILE', 'LAND', 'COMMAND', 'ENGINEER' }, 4020, 4000)
+acuC.EntityId = acuC:GetEntityId()
+SimUnitEnhancements = { [acuC.EntityId] = { Back = 'SNRelay1', SNRelay1 = 'SNRelay1' } }
+acuC.SNBattery = 3000
+local EF = Unit(1, 'uel0105', { 'MOBILE', 'LAND', 'ENGINEER' }, 4040, 4000) EF.SNStock = 0
+local EN = Unit(1, 'uel0105', { 'MOBILE', 'LAND', 'ENGINEER' }, 4005, 4000) EN.SNStock = 0
+SM.MarkDirty(1) run(2)
+check('ACU sur chantier : recharge', acuC.SNBatteryCharging == true)
+check('ACU sur chantier : ravitaille quand meme l\'ingenieur hors du rayon 30', EF.SNSupplied == true and EF.SNReserve > 0)
+check('ingenieur couvert par le chantier : servi', EN.SNSupplied == true and EN.SNReserve > 0)
 -- amelioration Batterie de commandement II
 SimUnitEnhancements = { [acuB.EntityId] = { SNBattery1 = 'SNBattery1', SNBattery2 = 'SNBattery2' } } run(1)
 check('Batterie de commandement II : capacite 36 000', acuB.SNBatteryCap == 36000)

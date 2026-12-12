@@ -741,7 +741,7 @@ local function Begin()
             end
         end
         acuUi[i] = acuUi[i] or {}
-        table.insert(acuUi[i], { p[1], p[2], p[3], r, supplying and 1 or 0, 'a', acu:GetEntityId(),
+        table.insert(acuUi[i], { p[1], p[2], p[3], r, supplying and 1 or 0, a.factory and 'f' or 'a', acu:GetEntityId(),
                                  math.floor(100 * stock / bcap) })
     end
 

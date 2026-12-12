@@ -241,6 +241,19 @@ end
 
 -- jauge (carburant moteur) : au moins 1 %, sinon le moteur declencherait
 -- OnRunOutOfFuel (logique des avions)
+-- v23 : la barre de construction du moteur masque la jauge. Pendant un
+-- travail, la reserve est publiee (id, ratio) pour la jauge UI
+-- (lua/ui/BatteryBars.lua). API pour d'autres modules (usines) :
+-- SupplyManager.PublishGauge(u, ratio 0-1).
+local gaugeOut = {}
+function PublishGauge(u, r)
+    if not (u:IsUnitState('Building') or u:IsUnitState('Repairing') or u:IsUnitState('Upgrading')
+            or u:IsUnitState('Reclaiming') or u:IsUnitState('Capturing')) then return end
+    local a = u:GetArmy()
+    gaugeOut[a] = gaugeOut[a] or {}
+    table.insert(gaugeOut[a], { u:GetEntityId(), r })
+end
+
 local function SetGauge(u, res)
     if not u.SNGauge then return end
     local r = math.max(0.01, math.floor(res + 0.5) / 100)
@@ -248,6 +261,7 @@ local function SetGauge(u, res)
         u.SNGaugeRatio = r
         pcall(function() u:SetFuelRatio(r) end)
     end
+    pcall(PublishGauge, u, r)
 end
 
 -- ingenieur a 0 % : en rade (immobile, aucune action possible)
@@ -1001,9 +1015,11 @@ local function Finish()
         if g then
             Sync.SupplyNetwork[i] = { out = st.out, low = st.low, dry = st.dry, total = st.total,
                                       relays = g.relays, connected = g.connected, centre = g.centre,
-                                      nodes = g.ui, acu = c.acuUi[i], grace = graceOn and math.ceil(opt.grace - GetGameTimeSeconds()) or 0 }
+                                      nodes = g.ui, acu = c.acuUi[i], gauges = gaugeOut[i] or {}, grace = graceOn and math.ceil(opt.grace - GetGameTimeSeconds()) or 0 }
         end
     end
+
+    gaugeOut = {}
 
     -- resume periodique dans le log (pour les essais)
     if math.mod(math.floor(tick / 10), Config.StatsSeconds) == 0 then

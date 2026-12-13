@@ -100,12 +100,19 @@ Config = {
     -- speed = vitesse restante.
     -- v23 : courbe validee par Wafèlmolt (13/12), un niveau par tranche de
     -- 2,5 % (source : courbe_batterie_proposee_v2.json). Vitesse : courbe douce
-    -- de 75 % a 10 % (0,486 a 10 %), puis palier a 0,1 sous 10 %. Cadence :
+    -- de 75 % a 10 % (0,486 a 10 %), puis descente lineaire jusqu'a 0,1 a 1 %. Cadence :
     -- courbe douce, plancher 0,16, sans palier (riposte minimale voulue).
+    -- Sous 10 %, un niveau par point : vitesse lineaire 0,486 -> 0,1 a 1 %,
+    -- puis 0 a 0 % (epuisee).
     -- Regeneration et bouclier : seuils inchanges (regen 1,0 a 75 % puis 0,5
     -- jusqu'a 50 %, bouclier 1,0 a 50 % puis 0,5 jusqu'a 25 %). Le premier
     -- niveau est la pleine efficacite ; le dernier (Min = -1) = 0 % : epuisee
     -- (ingenieurs bloques).
+    -- Vidage ralenti sous 20 % de batterie (13/12) : le debit de consommation
+    -- est divise par 1 + DrainSlowK x (20 - batterie %) ; k = 4/19 : a 1 %, la
+    -- batterie met 400 % de temps en plus a se vider (x5).
+    DrainSlowBelow = 20,
+    DrainSlowK     = 4 / 19,
     Levels = {
         { Min = 75, rof = 1, regen = 1.0, shield = 1.0, speed = 1 },
         { Min = 72.5, rof = 1, regen = 0.5, shield = 1.0, speed = 1 },
@@ -134,11 +141,17 @@ Config = {
         { Min = 15, rof = 0.17, regen = 0.0, shield = 0.0, speed = 0.53 },
         { Min = 12.5, rof = 0.168, regen = 0.0, shield = 0.0, speed = 0.51 },
         { Min = 10, rof = 0.165, regen = 0.0, shield = 0.0, speed = 0.486 },
-        { Min = 7.5, rof = 0.162, regen = 0.0, shield = 0.0, speed = 0.1 },
-        { Min = 5, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.1 },
-        { Min = 2.5, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.1 },
+        { Min = 9, rof = 0.164, regen = 0.0, shield = 0.0, speed = 0.443 },
+        { Min = 8, rof = 0.163, regen = 0.0, shield = 0.0, speed = 0.4 },
+        { Min = 7, rof = 0.162, regen = 0.0, shield = 0.0, speed = 0.357 },
+        { Min = 6, rof = 0.161, regen = 0.0, shield = 0.0, speed = 0.314 },
+        { Min = 5, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.272 },
+        { Min = 4, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.229 },
+        { Min = 3, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.186 },
+        { Min = 2, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.143 },
+        { Min = 1, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.1 },
         { Min = 0.01, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.1 },
-        { Min = -1, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.1 },
+        { Min = -1, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0 },
     },
     -- intensite « punitive » : a 0 %, perte de 0,5 % des PV max par seconde,
     -- jamais en dessous de 25 % des PV max

@@ -855,6 +855,9 @@ local function Army(i)
                        or u:IsUnitState('Reclaiming') or u:IsUnitState('Capturing')) then
                         d = d + (u:GetBuildRate() or 0) * Config.WorkPerBuildRate * p.scale * (p.drain or 1)
                     end
+                    -- vidage ralenti sous DrainSlowBelow % de batterie
+                    local low = Config.DrainSlowBelow - 100 * stock / cap
+                    if low > 0 then d = d / (1 + Config.DrainSlowK * low) end
                     stock = stock - d
                     if stock < 0 then stock = 0 end
                 end

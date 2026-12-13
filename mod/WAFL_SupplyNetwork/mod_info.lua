@@ -1,6 +1,6 @@
 name = "[WAFL] Supply Network"
-uid = "5b7d42a6-5719-wafl-40f7-9ec1e5dev24"
-version = 24
+uid = "5b7d42a6-5719-wafl-40f7-9ec1e5dev25"
+version = 25
 copyright = ""
 description = "Reseau de ravitaillement et cap d'unites evolutif, deux modes independants (switch de lobby chacun, actifs par defaut). Ravitaillement : les unites mobiles ont une reserve qui se vide selon leur activite hors de portee du reseau (Centre logistique, relais T1/T2/T3 terrestres et navals, noeud logistique T4, batterie des ACU et des usines). Cap : il demarre bas et monte par paliers grace au Centre logistique (10 paliers, 4 factions), le cap du lobby est le plafond. Options dans le lobby (AI Options). Remplace Evolving Unit Cap."
 author = "Wafèlmolt"

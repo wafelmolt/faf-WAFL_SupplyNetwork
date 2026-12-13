@@ -1,9 +1,9 @@
 # Changelog — [WAFL] Supply Network
 
-## Repository tag 25 — `WAFL_SupplyNetwork` v24, `WAFL_SupplyNetworkDLAICompat` v24
-- Both packages bumped to v24 (uid suffix `v24`, `version = 24`): v23 was published (tags 23 and 24), and a published mod moves to vN+1. Content below (formerly "v23 SNAPSHOT") is validated in game.
+## Repository tag 25 — `WAFL_SupplyNetwork` v25, `WAFL_SupplyNetworkDLAICompat` v25
+- Both packages bumped to v25 (uid suffix `v25`, `version = 25`) to align with the repository tag (v24 skipped for the mods; v23 was published with tags 23 and 24, and a published mod moves to vN+1). Content below (formerly "v23 SNAPSHOT") is validated in game.
 
-## v24 (validated in game; changes since the published v23)
+## v25 (validated in game; changes since the published v23)
 - Balance: the first Logistics Center upgrade (level 2) no longer needs RP: it is excluded from the ResearchMode tree (`EXCLUDED_LEVELS = { 1, 2 }`), so it is unlocked from the start. Levels 3 to 10 stay ResearchMode researches. The DLAI compat only buys a research when `RM.BuildLocked` is true, so it upgrades level 2 directly.
 - Softer battery penalty curve (replaces the 8 exponential steps): 38 levels in `SupplyConfig.lua` (2.5 % steps down to 10 %, then one level per point). Speed follows a smooth curve down to 10 % (0.486 at 10 %), then falls linearly to 0.1 at 1 % and 0 at 0 % (depleted). Rate of fire follows a smooth curve with a 0.16 floor and no step (minimal return fire is intended). Regeneration and shield thresholds unchanged. Slower drain below 20 % battery: consumption is divided by `1 + k x (20 - battery %)` with `k = 4/19` (`DrainSlowK`), so at 1 % the battery lasts 400 % longer (x5). A commander's supply throughput follows the same formula below 20 % (ACU x0.2 at 1 %); the support ACU keeps a floor of x0.5 (`SacuFlowFloor`) to favour SACUs over a lone maxed ACU. Factories unchanged. Buffs are still defined once and a unit swaps buff only when its level changes. UI gauge colours: blue 100-50 %, yellow 50-31 %, orange (critical) 31-10 %, red below 10 % (depleted); gauge only, not the ACU ring.
 - Merge of Evolving Unit Cap (v26) into this mod; EUC mod removed (declared as conflict). Lobby switches `EUC_Enabled` and `SN_Enabled`, both on by default.

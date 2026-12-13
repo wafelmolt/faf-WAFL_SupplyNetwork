@@ -356,6 +356,7 @@ end
 check('courbe : monotone decroissante', mono)
 local k = Cfg.DrainSlowK
 check('vidage : x1 a 20 %, x5 a 1 % (+400 %)', Cfg.DrainSlowBelow == 20 and math.abs(1 / (1 + k * (20 - 1)) - 0.2) < 1e-9)
+check('debit commandant : ACU x0,2 a 1 %, SACU plancher 0,5, x1 au-dessus de 20 %, usine inchangee', math.abs(SM.FlowFactor(0, 0.01) - 0.2) < 1e-9 and SM.FlowFactor(Cfg.SacuFlowFloor, 0.01) == 0.5 and SM.FlowFactor(0, 0.5) == 1 and SM.FlowFactor(nil, 0.01) == 1)
 check('regen/bouclier : seuils inchanges', at(80).regen == 1 and at(60).regen == 0.5 and at(45).regen == 0 and at(55).shield == 1 and at(40).shield == 0.5 and at(20).shield == 0)
 -- v23 : usine = batterie limitee (portee 17, debit 20), recharge seulement reliee au reseau
 local fB = Unit(1, 'ueb0101', { 'STRUCTURE', 'FACTORY' }, 12000, 12000)

@@ -232,6 +232,18 @@ local function SetSmoke(u, on)
     end
 end
 
+-- v23 : debit de ravitaillement d'un commandant ralenti sous DrainSlowBelow %
+-- de batterie (meme formule que le vidage). Les ACU de soutien gardent un
+-- debit minimal plus avantageux (SacuFlowFloor) pour inciter a les employer.
+function FlowFactor(floor, ratio)
+    if not floor then return 1 end   -- usines : debit inchange
+    local low = Config.DrainSlowBelow - 100 * ratio
+    if low <= 0 then return 1 end
+    local f = 1 / (1 + Config.DrainSlowK * low)
+    if f < floor then f = floor end
+    return f
+end
+
 local function LevelOf(res)
     for lv = 1, table.getn(Config.Levels) do
         if res >= Config.Levels[lv].Min then return lv end
@@ -687,17 +699,19 @@ local function Begin()
         local p = acu:GetPosition()
         local lv, blv = 0, 0
         if not a.factory then lv, blv = RelayLevel(acu), BatteryLevel(acu) end
-        local r, thr, bcap, regen
+        local r, thr, bcap, regen, flowFloor
         if a.factory then
             r, thr, bcap, regen = Config.FactoryRadius, Config.FactoryThroughput, opt.factoryBattery, 0
         elseif EntityCategoryContains(categories.COMMAND, acu) then
             lv, blv = math.min(lv, 3), math.min(blv, 3)
             r, thr, bcap = Config.AcuRadiusByLevel[lv], Config.AcuThroughputByLevel[lv], Config.AcuBatteryByLevel[blv]
             regen = (Config.AcuBatteryRegenByLevel or {})[blv] or 0
+            flowFloor = 0
         else
             lv, blv = math.min(lv, 2), math.min(blv, 2)
             r, thr, bcap = Config.SacuRadiusByLevel[lv], Config.SacuThroughputByLevel[lv], Config.SacuBatteryByLevel[blv]
             regen = (Config.SacuBatteryRegenByLevel or {})[blv] or 0
+            flowFloor = Config.SacuFlowFloor
         end
         local stock = acu.SNBattery
         if stock == nil then stock = bcap end          -- pleine au depart
@@ -737,7 +751,7 @@ local function Begin()
                 if not a.factory and stock > 0 then
                     supplying = true
                     local n = { army = i, x = p[1], y = p[2], z = p[3], unit = acu, demand = 0,
-                                r = r, cap = math.min(thr, stock), acu = true, battery = true }
+                                r = r, cap = math.min(thr * FlowFactor(flowFloor, stock / bcap), stock), acu = true, battery = true }
                     table.insert(nodes, n)
                     AddToGrid(table.getn(nodes), n)
                 end
@@ -762,7 +776,7 @@ local function Begin()
             if stock > 0 then
                 supplying = true
                 local n = { army = i, x = p[1], y = p[2], z = p[3], unit = acu, demand = 0,
-                            r = r, cap = math.min(thr, stock), acu = true, battery = true }
+                            r = r, cap = math.min(thr * FlowFactor(flowFloor, stock / bcap), stock), acu = true, battery = true }
                 table.insert(nodes, n)
                 AddToGrid(table.getn(nodes), n)
             end

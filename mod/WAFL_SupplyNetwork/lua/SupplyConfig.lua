@@ -113,6 +113,10 @@ Config = {
     -- batterie met 400 % de temps en plus a se vider (x5).
     DrainSlowBelow = 20,
     DrainSlowK     = 4 / 19,
+    -- le debit de ravitaillement des commandants suit la meme formule ; l'ACU
+    -- descend a x0,2 (1 %), l'ACU de soutien ne descend pas sous x0,5
+    -- (incite a employer des SACU plutot que rester sur un seul ACU)
+    SacuFlowFloor  = 0.5,
     Levels = {
         { Min = 75, rof = 1, regen = 1.0, shield = 1.0, speed = 1 },
         { Min = 72.5, rof = 1, regen = 0.5, shield = 1.0, speed = 1 },

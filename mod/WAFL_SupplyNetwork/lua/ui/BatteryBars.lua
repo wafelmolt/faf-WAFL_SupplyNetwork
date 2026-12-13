@@ -15,8 +15,11 @@ local gauges = {}               -- { {id, ratio}, ... } dernier etat recu
 local pool = {}                 -- { bg = Bitmap, fill = Bitmap }
 local installed = nil           -- nil = pas essaye, false = indisponible, true = actif
 
+-- phases (13/12) : bleu 100-50 %, jaune 50-31 %, orange (critique) 31-10 %,
+-- rouge < 10 % (epuise : palier de vitesse a 0,1)
 local function Color(r)
-    if r < 0.25 then return 'ffe04040' end
+    if r < 0.10 then return 'ffe04040' end
+    if r < 0.31 then return 'ffe08030' end
     if r < 0.5 then return 'ffe0c040' end
     return 'ff40c8e0'
 end

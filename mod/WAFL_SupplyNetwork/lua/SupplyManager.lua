@@ -234,7 +234,7 @@ end
 
 local function LevelOf(res)
     for lv = 1, table.getn(Config.Levels) do
-        if res > Config.Levels[lv].Min then return lv end
+        if res >= Config.Levels[lv].Min then return lv end
     end
     return table.getn(Config.Levels)
 end

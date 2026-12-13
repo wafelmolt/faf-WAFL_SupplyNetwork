@@ -13,12 +13,12 @@ end
 --------------------------------------------------------------------------------
 -- Evolving Unit Cap - hook de /mods/researchmode/data/unitnames.lua
 -- (lu par la sim ET par l'UI de ResearchMode)
--- Choix de Wafèlmolt : le Centre de base (palier 1) est libre des le depart,
--- chaque amelioration (paliers 2 a 10) est une recherche ResearchMode.
+-- Choix de Wafèlmolt : le Centre de base (palier 1) et sa 1re amelioration (palier 2) sont libres
+-- des le depart, les ameliorations suivantes (paliers 3 a 10) sont des recherches ResearchMode.
 -- Ajouter un palier a EXCLUDED_LEVELS le rend libre (hors arbre).
 --------------------------------------------------------------------------------
 do
-    local EXCLUDED_LEVELS = { 1 }
+    local EXCLUDED_LEVELS = { 1, 2 }
     local prefixes = { 'evu', 'eva', 'evr', 'evs' }
     for _, p in prefixes do
         for _, k in EXCLUDED_LEVELS do

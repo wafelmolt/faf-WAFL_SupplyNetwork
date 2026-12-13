@@ -95,21 +95,67 @@ Config = {
     UnpoweredChecks  = 10,   -- hors ligne apres 10 s sans energie
     PoweredChecks    = 5,    -- de retour apres 5 s alimente
 
-    -- Niveaux de penalite (reserve > Min). rof = cadence restante,
-    -- regen / shield = regeneration restante, speed = vitesse restante.
-    -- v23 : courbe exponentielle validee par Wafèlmolt (3/12) : pleine
-    -- efficacite a 75 %, plancher 0,10 de cadence et 0,05 de vitesse a sec
-    -- (m = plancher + (1 - plancher) x (e^(2x) - 1) / (e^2 - 1), x = reserve / 75 %).
-    -- « Mauvaise gestion du ravitaillement = armee presque inutile. »
+    -- Niveaux de penalite (reserve >= Min, premier niveau qui convient).
+    -- rof = cadence restante, regen / shield = regeneration restante,
+    -- speed = vitesse restante.
+    -- v23 : courbe validee par Wafèlmolt (13/12), un niveau par tranche de
+    -- 2,5 % (source : courbe_batterie_proposee_v2.json). Vitesse : courbe douce
+    -- de 75 % a 10 % (0,486 a 10 %), puis descente lineaire jusqu'a 0,1 a 1 %. Cadence :
+    -- courbe douce, plancher 0,16, sans palier (riposte minimale voulue).
+    -- Sous 10 %, un niveau par point : vitesse lineaire 0,486 -> 0,1 a 1 %,
+    -- puis 0 a 0 % (epuisee).
+    -- Regeneration et bouclier : seuils inchanges (regen 1,0 a 75 % puis 0,5
+    -- jusqu'a 50 %, bouclier 1,0 a 50 % puis 0,5 jusqu'a 25 %). Le premier
+    -- niveau est la pleine efficacite ; le dernier (Min = -1) = 0 % : epuisee
+    -- (ingenieurs bloques).
+    -- Vidage ralenti sous 20 % de batterie (13/12) : le debit de consommation
+    -- est divise par 1 + DrainSlowK x (20 - batterie %) ; k = 4/19 : a 1 %, la
+    -- batterie met 400 % de temps en plus a se vider (x5).
+    DrainSlowBelow = 20,
+    DrainSlowK     = 4 / 19,
+    -- le debit de ravitaillement des commandants suit la meme formule ; l'ACU
+    -- descend a x0,2 (1 %), l'ACU de soutien ne descend pas sous x0,5
+    -- (incite a employer des SACU plutot que rester sur un seul ACU)
+    SacuFlowFloor  = 0.5,
     Levels = {
-        { Min = 75,   rof = 1.00, regen = 1.0, shield = 1.0, speed = 1.00 },
-        { Min = 62.5, rof = 0.70, regen = 0.5, shield = 1.0, speed = 0.69 },
-        { Min = 50,   rof = 0.49, regen = 0.5, shield = 1.0, speed = 0.47 },
-        { Min = 37.5, rof = 0.34, regen = 0.0, shield = 0.5, speed = 0.31 },
-        { Min = 25,   rof = 0.23, regen = 0.0, shield = 0.5, speed = 0.19 },
-        { Min = 12.5, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.11 },
-        { Min = 0,    rof = 0.10, regen = 0.0, shield = 0.0, speed = 0.05 },
-        { Min = -1,   rof = 0.10, regen = 0.0, shield = 0.0, speed = 0.05 },  -- 0 % : epuisee (ingenieurs bloques)
+        { Min = 75, rof = 1, regen = 1.0, shield = 1.0, speed = 1 },
+        { Min = 72.5, rof = 1, regen = 0.5, shield = 1.0, speed = 1 },
+        { Min = 70, rof = 1, regen = 0.5, shield = 1.0, speed = 1 },
+        { Min = 67.5, rof = 0.999, regen = 0.5, shield = 1.0, speed = 0.999 },
+        { Min = 65, rof = 0.999, regen = 0.5, shield = 1.0, speed = 0.999 },
+        { Min = 62.5, rof = 0.998, regen = 0.5, shield = 1.0, speed = 0.998 },
+        { Min = 60, rof = 0.997, regen = 0.5, shield = 1.0, speed = 0.998 },
+        { Min = 57.5, rof = 0.996, regen = 0.5, shield = 1.0, speed = 0.997 },
+        { Min = 55, rof = 0.995, regen = 0.5, shield = 1.0, speed = 0.997 },
+        { Min = 52.5, rof = 0.993, regen = 0.5, shield = 1.0, speed = 0.996 },
+        { Min = 50, rof = 0.99, regen = 0.5, shield = 1.0, speed = 0.995 },
+        { Min = 47.5, rof = 0.969, regen = 0.0, shield = 0.5, speed = 0.982 },
+        { Min = 45, rof = 0.93, regen = 0.0, shield = 0.5, speed = 0.96 },
+        { Min = 42.5, rof = 0.875, regen = 0.0, shield = 0.5, speed = 0.937 },
+        { Min = 40, rof = 0.8, regen = 0.0, shield = 0.5, speed = 0.91 },
+        { Min = 37.5, rof = 0.7, regen = 0.0, shield = 0.5, speed = 0.875 },
+        { Min = 35, rof = 0.5, regen = 0.0, shield = 0.5, speed = 0.82 },
+        { Min = 32.5, rof = 0.403, regen = 0.0, shield = 0.5, speed = 0.767 },
+        { Min = 30, rof = 0.34, regen = 0.0, shield = 0.5, speed = 0.72 },
+        { Min = 27.5, rof = 0.296, regen = 0.0, shield = 0.5, speed = 0.683 },
+        { Min = 25, rof = 0.26, regen = 0.0, shield = 0.5, speed = 0.65 },
+        { Min = 22.5, rof = 0.22, regen = 0.0, shield = 0.0, speed = 0.614 },
+        { Min = 20, rof = 0.19, regen = 0.0, shield = 0.0, speed = 0.58 },
+        { Min = 17.5, rof = 0.177, regen = 0.0, shield = 0.0, speed = 0.553 },
+        { Min = 15, rof = 0.17, regen = 0.0, shield = 0.0, speed = 0.53 },
+        { Min = 12.5, rof = 0.168, regen = 0.0, shield = 0.0, speed = 0.51 },
+        { Min = 10, rof = 0.165, regen = 0.0, shield = 0.0, speed = 0.486 },
+        { Min = 9, rof = 0.164, regen = 0.0, shield = 0.0, speed = 0.443 },
+        { Min = 8, rof = 0.163, regen = 0.0, shield = 0.0, speed = 0.4 },
+        { Min = 7, rof = 0.162, regen = 0.0, shield = 0.0, speed = 0.357 },
+        { Min = 6, rof = 0.161, regen = 0.0, shield = 0.0, speed = 0.314 },
+        { Min = 5, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.272 },
+        { Min = 4, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.229 },
+        { Min = 3, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.186 },
+        { Min = 2, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.143 },
+        { Min = 1, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.1 },
+        { Min = 0.01, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0.1 },
+        { Min = -1, rof = 0.16, regen = 0.0, shield = 0.0, speed = 0 },
     },
     -- intensite « punitive » : a 0 %, perte de 0,5 % des PV max par seconde,
     -- jamais en dessous de 25 % des PV max

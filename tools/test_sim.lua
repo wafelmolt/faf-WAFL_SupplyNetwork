@@ -143,8 +143,8 @@ run(29)
 print('B apres 30 s de tir : ' .. string.format('%.1f', B.SNReserve) .. ' %, niveau ' .. tostring(B.SNLevel) .. ', jauge ' .. B.fuel)
 check('B se vide en combat (~50 % a 30 s)', B.SNReserve > 40 and B.SNReserve < 55)
 check('A pleine', A.SNReserve == 100)
-run(35)
-check('B epuisee apres ~60 s', B.SNReserve == 0 and B.SNLevel == 8 and B.buff == 'SNPenalty8')
+run(60)
+check('B epuisee apres ~85 s (vidage ralenti sous 20 %)', B.SNReserve == 0 and B.SNLevel == 38 and B.buff == 'SNPenalty38')
 check('B regen a 0', (B.regen or 0) == 0)
 check('jauge B au minimum 1 %', B.fuel == 0.01)
 check('IA ennemie soumise (option par defaut)', AI.SNReserve ~= nil and AI.SNReserve < 100)
@@ -336,10 +336,28 @@ EST.stored = 0
 acuR.SNBattery = 0 g2.SNStock = 0
 run(1)
 check('ACU vide sans energie : groupe non ravitaille', g2.SNSupplied == false and g2.SNReserve < 1)
--- v23 : courbe exponentielle (paliers de 12,5 %)
+-- v23 : courbe douce validee le 13/12 (41 niveaux, paliers de 2,5 %)
 local Cfg = import('/mods/WAFL_SupplyNetwork/lua/SupplyConfig.lua').Config or import('/mods/WAFL_SupplyNetwork/lua/SupplyConfig.lua')
 local L = Cfg.Levels
-check('8 paliers, plancher 0,10 / 0,05', table.getn(L) == 8 and L[8].rof == 0.10 and L[8].speed == 0.05 and L[3].rof == 0.49)
+local function at(res)
+    for i = 1, table.getn(L) do
+        if res >= L[i].Min then return L[i] end
+    end
+end
+check('courbe : 38 niveaux, dernier = epuise (Min -1)', table.getn(L) == 38 and L[38].Min == -1)
+check('courbe : pleine efficacite des 75 %', at(100).speed == 1 and at(75).rof == 1 and at(75).regen == 1)
+check('courbe : vitesse 0,486 a 10 %, 0,1 a 1 %, 0 a 0 %, descente progressive', at(10).speed == 0.486 and at(5).speed == 0.272 and at(1).speed == 0.1 and at(0.5).speed == 0.1 and at(0).speed == 0)
+check('courbe : cadence douce sans palier, plancher 0,16', at(9.9).rof == 0.164 and at(1).rof == 0.16)
+check('courbe : cadence jamais sous 0,16 ni speed non monotone', at(0).rof == 0.16 and at(0.5).rof == 0.16)
+local mono = true
+for i = 2, table.getn(L) do
+    if L[i].rof > L[i - 1].rof or L[i].speed > L[i - 1].speed or L[i].regen > L[i - 1].regen or L[i].shield > L[i - 1].shield then mono = false end
+end
+check('courbe : monotone decroissante', mono)
+local k = Cfg.DrainSlowK
+check('vidage : x1 a 20 %, x5 a 1 % (+400 %)', Cfg.DrainSlowBelow == 20 and math.abs(1 / (1 + k * (20 - 1)) - 0.2) < 1e-9)
+check('debit commandant : ACU x0,2 a 1 %, SACU plancher 0,5, x1 au-dessus de 20 %, usine inchangee', math.abs(SM.FlowFactor(0, 0.01) - 0.2) < 1e-9 and SM.FlowFactor(Cfg.SacuFlowFloor, 0.01) == 0.5 and SM.FlowFactor(0, 0.5) == 1 and SM.FlowFactor(nil, 0.01) == 1)
+check('regen/bouclier : seuils inchanges', at(80).regen == 1 and at(60).regen == 0.5 and at(45).regen == 0 and at(55).shield == 1 and at(40).shield == 0.5 and at(20).shield == 0)
 -- v23 : usine = batterie limitee (portee 17, debit 20), recharge seulement reliee au reseau
 local fB = Unit(1, 'ueb0101', { 'STRUCTURE', 'FACTORY' }, 12000, 12000)
 local gF = Unit(1, 'uel0201', MOB, 12010, 12000, { weapons = 1 }) gF.SNStock = 0

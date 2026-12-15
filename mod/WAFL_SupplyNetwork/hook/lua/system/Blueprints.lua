@@ -233,7 +233,8 @@ do
     -- ramene a ~9.5 de long, dans la zone au sol de 10.
     -- xac2101 (palais de Burke) : capture v24 de Wafèlmolt, anneau d'environ 17
     -- de diametre a l'echelle 0.77 -> ramene a ~9.5 (x0.55)
-    local SCALE_FIX = { xec1301 = 0.69, xac2101 = 0.55 }
+    -- xrc1101 (Seraphim) : -15 % (trop grand face aux autres factions)
+    local SCALE_FIX = { xec1301 = 0.69, xac2101 = 0.55, xrc1101 = 0.85 }
     local PREFERRED = { SERAPHIM = { 'quantum jammer' } }
     -- modeles dont la dalle (Display.Tarmacs) pointe vers une texture absente
     -- en escarmouche : dalle rouge et noire sous le Centre Seraphim (xrc1101,

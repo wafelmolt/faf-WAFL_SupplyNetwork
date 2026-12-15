@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Fix: red and black striped slab (missing texture) under every Seraphim Logistics Center, from the end of construction. The borrowed model `xrc1101` (mission unit) carries a tarmac whose texture is absent in skirmish; `Display.Tarmacs` is now removed for it (`NO_TARMAC` in `hook/lua/system/Blueprints.lua`), also not re-copied from the radar.
+- Seraphim Logistics Center model scaled down by 15 % (`SCALE_FIX.xrc1101 = 0.85`): too large compared to the other factions.
 
 ## Repository tag 25 — `WAFL_SupplyNetwork` v25, `WAFL_SupplyNetworkDLAICompat` v25
 - Both packages bumped to v25 (uid suffix `v25`, `version = 25`) to align with the repository tag (v24 skipped for the mods; v23 was published with tags 23 and 24, and a published mod moves to vN+1). Content below (formerly "v23 SNAPSHOT") is validated in game.

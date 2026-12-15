@@ -233,8 +233,13 @@ do
     -- ramene a ~9.5 de long, dans la zone au sol de 10.
     -- xac2101 (palais de Burke) : capture v24 de Wafèlmolt, anneau d'environ 17
     -- de diametre a l'echelle 0.77 -> ramene a ~9.5 (x0.55)
-    local SCALE_FIX = { xec1301 = 0.69, xac2101 = 0.55 }
+    -- xrc1101 (Seraphim) : -15 % (trop grand face aux autres factions)
+    local SCALE_FIX = { xec1301 = 0.69, xac2101 = 0.55, xrc1101 = 0.85 }
     local PREFERRED = { SERAPHIM = { 'quantum jammer' } }
+    -- modeles dont la dalle (Display.Tarmacs) pointe vers une texture absente
+    -- en escarmouche : dalle rouge et noire sous le Centre Seraphim (xrc1101,
+    -- unite de mission). On la retire, sans la reprendre au radar.
+    local NO_TARMAC = { xrc1101 = true }
 
     local function NameOf(bp)
         local n = (bp.General and bp.General.UnitName) or bp.Description or ''
@@ -335,6 +340,7 @@ do
                         bp.Display[k] = type(v) == 'table' and table.deepcopy(v) or v
                     end
                 end
+                if NO_TARMAC[civ[ec.Faction] or ''] then bp.Display.Tarmacs = nil end
                 bp.CategoriesHash = {}
                 for _, c in bp.Categories do bp.CategoriesHash[c] = true end
                 -- diagnostic (palier 1 seulement) : pourquoi le Centre ne se pose pas ?
